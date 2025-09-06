@@ -1,0 +1,43 @@
+version: 1
+env:
+  variables:
+    HUGO_VERSION: 0.149.0
+    GO_VERSION: 1.21.0
+    TZ: Europe/Oslo
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - echo "Installing Hugo extended ${HUGO_VERSION}..."
+        - curl -sLJO "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_extended_${HUGO_VERSION}_linux-amd64.tar.gz"
+        - mkdir -p $HOME/hugo
+        - tar -C $HOME/hugo -xf hugo_extended_${HUGO_VERSION}_linux-amd64.tar.gz
+        - export PATH=$HOME/hugo:$PATH
+        - hugo version
+
+        - echo "Installing Go ${GO_VERSION}..."
+        - curl -sLJO "https://go.dev/dl/go${GO_VERSION}.linux-amd64.tar.gz"
+        - tar -C $HOME -xzf go${GO_VERSION}.linux-amd64.tar.gz
+        - export PATH=$HOME/go/bin:$PATH
+        - go version
+
+        - echo "Installing Node.js dependencies..."
+        - npm install -g postcss postcss-cli autoprefixer
+        - if [ -f package.json ]; then npm install; fi
+
+        - echo "Fetching Hugo Modules..."
+        - hugo mod get -u ./...
+        - hugo mod tidy
+    build:
+      commands:
+        - echo "Building site with Hugo..."
+        - hugo --gc --minify
+  artifacts:
+    baseDirectory: public
+    files:
+      - '**/*'
+  cache:
+    paths:
+      - node_modules/**/*
+      - resources/_gen/**/*
+      - go/pkg/mod/**/*
