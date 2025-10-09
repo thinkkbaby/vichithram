@@ -14,7 +14,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v3
         with:
-          submodules: recursive
+          submodules: true
           fetch-depth: 0
 
       - name: Setup Hugo
@@ -23,8 +23,30 @@ jobs:
           hugo-version: latest
           extended: true
 
-      - name: Update theme submodules
-        run: git submodule update --init --recursive
+      - name: Setup Node.js (for Docsy dependencies)
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+
+      - name: Install Docsy theme if missing
+        run: |
+          if [ ! -d "themes/docsy" ]; then
+            echo "Theme not found, cloning..."
+            git clone --depth 1 https://github.com/google/docsy.git themes/docsy
+          fi
+
+      - name: Initialize submodules recursively
+        run: |
+          git submodule update --init --recursive
+          cd themes/docsy
+          git submodule update --init --recursive
+          cd ../..
+
+      - name: Install Docsy dependencies
+        run: |
+          cd themes/docsy
+          npm install
+          cd ../..
 
       - name: Build Hugo site
         run: hugo --minify
