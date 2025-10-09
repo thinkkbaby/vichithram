@@ -1,0 +1,28 @@
+baseURL = "http://amzon-s3-vichithram.s3-website-ap-south-1.amazonaws.com/"
+languageCode = "en-us"
+title = "My Hugo Site"
+
+# Optimization settings
+[minify]
+  disableHTML = false
+  disableCSS = false
+  disableJS = false
+  disableJSON = false
+  disableSVG = false
+  disableXML = false
+
+# Deployment settings (optional, for hugo deploy command)
+[deployment]
+[[deployment.targets]]
+  name = "aws"
+  URL = "s3://amzon-s3-vichithram?region=ap-south-1"
+
+[[deployment.matchers]]
+  pattern = "^.+\\.(js|css|svg|ttf|woff|woff2|png|jpg|jpeg|gif|webp)$"
+  cacheControl = "max-age=31536000, public"
+  gzip = true
+
+[[deployment.matchers]]
+  pattern = "^.+\\.(html|xml|json)$"
+  cacheControl = "max-age=0, no-cache, must-revalidate"
+  gzip = true
