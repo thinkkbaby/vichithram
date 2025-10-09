@@ -2,6 +2,8 @@ baseURL = "http://amzon-s3-vichithram.s3-website-ap-south-1.amazonaws.com/"
 languageCode = "en-us"
 title = "My Hugo Site"
 
+theme = "docsy"  # or whatever theme you're using
+
 # Optimization settings
 [minify]
   disableHTML = false
